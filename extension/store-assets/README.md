@@ -1,65 +1,19 @@
-# Chrome Web Store Assets for ReCalibri
+# ReCalibri store assets
 
-This folder contains all the promotional images and screenshots needed for the Chrome Web Store listing.
+I keep draft store artwork here. These files are mockups, not verified screenshots of the current extension, and are not ready for submission.
 
-## Files Included
+| File | Actual dimensions | Intended dimensions |
+| --- | --- | --- |
+| `promo-small-440x280.png` | 1376x768 | 440x280 |
+| `promo-marquee-1400x560.png` | 1376x768 | 1400x560 |
+| `screenshot-1-popup-1280x800.png` | 1376x768 | 1280x800 |
+| `screenshot-2-before-after-1280x800.png` | 1376x768 | 1280x800 |
+| `screenshot-3-gov-site-1280x800.png` | 1376x768 | 1280x800 |
 
-### Promotional Images
+Capture actual browser screenshots of the current popup, font replacement, and `.gov` scope before submission. Recreate or resize promotional artwork to its intended dimensions after reviewing the content; resizing a mockup does not make it an accurate screenshot. Verify current store requirements before uploading.
 
-1. **promo-small-440x280.png** (REQUIRED)
-   - Dimensions: 440x280 pixels
-   - Purpose: Small promotional tile shown in store listings
-   - Status: Ready to upload
+The separate `../icons/icon128.png` is a 128x128 runtime icon matching its manifest entry.
 
-2. **promo-marquee-1400x560.png** (OPTIONAL - Recommended)
-   - Dimensions: 1400x560 pixels
-   - Purpose: Large marquee banner for featured placement
-   - Status: Ready to upload
+Exclude this folder from runtime ZIPs. See [packaging instructions](../README.md).
 
-### Screenshots
-
-3. **screenshot-1-popup-1280x800.png**
-   - Shows the ReCalibri popup interface with settings options
-   - Demonstrates the two modes: .gov sites only and All websites
-
-4. **screenshot-2-before-after-1280x800.png**
-   - Side-by-side comparison of Times New Roman vs Calibri
-   - Clearly shows the font transformation effect
-
-5. **screenshot-3-gov-site-1280x800.png**
-   - Shows the extension working on a government website
-   - Demonstrates the .gov site functionality
-
-## Upload Instructions
-
-When filling out the Chrome Web Store listing:
-
-1. **Store Listing Tab → Promotional Images**
-   - Upload `promo-small-440x280.png` (required)
-   - Upload `promo-marquee-1400x560.png` (optional but recommended)
-
-2. **Store Listing Tab → Screenshots**
-   - Upload all 3 screenshots
-   - Arrange them in order: popup → before/after → gov site
-   - You can upload up to 5 total (currently have 3)
-
-## Image Specifications Met
-
-✅ All images use correct dimensions  
-✅ All images are in PNG format  
-✅ Screenshots are 1280x800 pixels  
-✅ Promotional images follow Chrome Web Store guidelines  
-✅ Images work well on light backgrounds  
-✅ No excessive text in promotional images  
-✅ Professional, clean design aesthetic
-
-## Notes
-
-- These images were generated to meet Chrome Web Store requirements
-- All images are ready for immediate upload
-- No further editing required unless you want to customize them
-- Images demonstrate the core functionality of ReCalibri
-
----
-
-**ReCalibri** - Created by Luke Steuber (dr.eamer.dev) - 2025
+MIT. See [LICENSE](../LICENSE).

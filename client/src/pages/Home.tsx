@@ -1,8 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Check, Copy, Download, Laptop, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 
 export default function Home() {
@@ -49,7 +48,7 @@ export default function Home() {
       <section className="py-16 md:py-24 border-b border-border bg-secondary/30">
         <div className="container mx-auto px-4 text-center max-w-4xl">
           <div className="inline-flex items-center px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-medium uppercase tracking-wider mb-6">
-            Restoring Accessibility
+            Choose Your Font
           </div>
           
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-tight mb-8">
@@ -58,7 +57,7 @@ export default function Home() {
               <span className="absolute top-1/2 left-0 w-full h-2 bg-red-600 -rotate-2 transform origin-center"></span>
             </span>
             <br className="md:hidden" />
-            <span className="text-primary">Is Not Accessible.</span>
+            <span className="text-primary">In a Font You Choose.</span>
           </h1>
           
           {/* Single Explanation Callout */}
@@ -68,10 +67,15 @@ export default function Home() {
               Why this exists
             </h3>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              The State Department recently reverted to Times New Roman, a serif font that creates significant reading barriers for people with dyslexia and visual impairments. 
-              <strong className="text-foreground block mt-2">ReCalibri is a simple tool that forces government websites (or all websites) back to accessible sans-serif fonts like Calibri, Open Sans, or OpenDyslexic.</strong>
+              I made ReCalibri to give readers a choice of fonts when a page uses Times New Roman.
+              <strong className="text-foreground block mt-2">Choose Calibri, Open Sans, or OpenDyslexic on .gov sites or all supported websites.</strong>
             </p>
           </div>
+
+          <p className="text-sm text-muted-foreground mb-6">
+            This preview loads Carlito (for the Calibri sample) and Open Sans from Google Fonts,
+            and OpenDyslexic from CDNFonts. The extension loads OpenDyslexic from jsDelivr only when selected.
+          </p>
 
           {/* Type Tester */}
           <div className="max-w-3xl mx-auto mb-12">
@@ -126,12 +130,12 @@ export default function Home() {
                 {activeFont === 'Times New Roman' ? (
                   <span className="flex items-center justify-center gap-2 text-red-600 font-medium">
                     <span className="w-2 h-2 rounded-full bg-red-600"></span>
-                    Harder to read for many users
+                    Original font
                   </span>
                 ) : (
                   <span className="flex items-center justify-center gap-2 text-green-600 font-medium">
                     <Check className="w-3 h-3" />
-                    Accessible and legible
+                    Replacement font preview
                   </span>
                 )}
               </div>
@@ -139,10 +143,14 @@ export default function Home() {
           </div>
           
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            {/* Download button removed to encourage reading instructions */}
+            <Button asChild size="lg">
+              <a href="https://dr.eamer.dev/downloads/recalibri">
+                <Download className="w-4 h-4" /> Download ReCalibri
+              </a>
+            </Button>
           </div>
           <p className="text-xs text-muted-foreground mt-4">
-            Free & Open Source • MIT License
+            MIT License. Calibri and Open Sans require installed fonts in the extension, or use a fallback.
           </p>
         </div>
       </section>
@@ -212,7 +220,7 @@ export default function Home() {
               <div className="md:w-1/2 pl-20 md:pl-12 order-1 md:order-2">
                 <h3 className="text-xl font-bold mb-2">Load the Extension</h3>
                 <p className="text-muted-foreground">
-                  Unzip the downloaded file, then click <strong>"Load unpacked"</strong> and select the folder (or just drag the folder onto the page).
+                  Unzip the downloaded file, then click <strong>"Load unpacked"</strong> and select the folder containing manifest.json. For a source checkout, select extension/.
                 </p>
               </div>
             </div>
@@ -247,11 +255,8 @@ export default function Home() {
       {/* Footer */}
       <footer className="py-12 border-t border-border bg-secondary/30 text-center">
         <div className="container mx-auto px-4">
-          <p className="text-muted-foreground mb-4">
-            Made with passion by <a href="https://dr.eamer.dev" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Luke Steuber</a>
-          </p>
           <p className="text-xs text-muted-foreground opacity-70">
-            Released under MIT License • 2025
+            MIT License • Copyright (c) 2025 Luke Steuber
           </p>
         </div>
       </footer>

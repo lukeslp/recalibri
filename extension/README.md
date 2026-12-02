@@ -1,244 +1,76 @@
 # ReCalibri
 
-**Restoring accessibility, one font at a time.**
-
-A Chrome extension that replaces Times New Roman with accessible fonts, restoring readability for people with visual disabilities, dyslexia, and reading difficulties.
-
-**Created by:** Luke Steuber ([dr.eamer.dev](https://dr.eamer.dev))  
-**License:** MIT  
-**Year:** 2025
-
----
-
-## Why ReCalibri Exists
-
-In December 2025, the U.S. State Department reversed a 2023 accessibility directive that switched from Times New Roman to Calibri. The original change was made at the recommendation of the Secretary's Office of Diversity and Inclusion to **mitigate accessibility issues for individuals with disabilities**.
-
-**The Problem with Times New Roman:**
-- Serif fonts have decorative features (tails, wings, angular elements) that create accessibility barriers
-- Harder to read for people with visual disabilities
-- More difficult for people with dyslexia
-- Less compatible with screen readers and assistive technologies
-
-**ReCalibri's Mission:**
-Restore accessible typography on government websites and beyond, ensuring everyone can read web content regardless of their abilities.
-
----
+ReCalibri replaces Times New Roman with a font I choose on `.gov` sites or all supported websites. It offers Calibri, Open Sans, and OpenDyslexic.
 
 ## Features
 
-### Multiple Accessible Font Options
-- **Calibri** - Clean, modern sans-serif recommended by accessibility experts
-- **Open Sans** - Highly legible, optimized for screen reading
-- **OpenDyslexic** - Specially designed for people with dyslexia
+- `.gov` sites only by default, with an option for all supported websites.
+- Calibri from installed fonts, with a sans-serif fallback.
+- Open Sans from installed fonts, with a system sans-serif fallback. No Open Sans download is included.
+- OpenDyslexic from jsDelivr when selected on a matching page, with Comic Sans MS or sans-serif as fallbacks.
+- Popup light/dark mode and adjustable popup text size.
+- Saved font and scope changes apply without reloading tabs.
+- New page elements are checked as they are added.
 
-### Flexible Scope
-- **.gov sites only** - Target government websites (default)
-- **All websites** - Apply globally across the web
-
-### Accessibility-First Design
-- **Light/Dark Mode** - Toggle for comfortable viewing
-- **Adjustable Font Sizes** - Increase popup text size for better readability
-- **Keyboard Navigation** - Full keyboard support
-- **Screen Reader Compatible** - Proper ARIA labels and semantic HTML
-
-### Automatic & Real-Time
-- Works on both static and dynamically loaded content
-- Real-time monitoring ensures new content is transformed
-- No page reload required
-
----
+Readability preferences vary. Font replacement does not establish accessibility conformance or improve text-to-speech rendering.
 
 ## Installation
 
-### Method 1: Load Unpacked Extension (Developer Mode)
+1. Open Chrome and navigate to `chrome://extensions/`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked**.
+4. Select this repository's `extension/` folder, containing `manifest.json`.
+5. Pin the icon to the toolbar to change settings.
 
-1. Open Chrome and navigate to `chrome://extensions/`
-2. Enable **Developer mode** (toggle in top-right corner)
-3. Click **Load unpacked**
-4. Select the `times-to-calibri-extension` folder
-5. The extension icon will appear in your toolbar
-
-### Method 2: Chrome Web Store (Coming Soon)
-
-Once published, you'll be able to install directly from the Chrome Web Store.
-
----
+For a temporary Firefox development installation, open `about:debugging`, select **This Firefox**, then **Load Temporary Add-on**, and choose `manifest.json`. Browser compatibility needs manual verification.
 
 ## Usage
 
-1. **Click the ReCalibri icon** in your Chrome toolbar
-2. **Choose your scope:**
-   - `.gov sites only` - Changes fonts only on government websites
-   - `All websites` - Changes fonts everywhere
-3. **Select your preferred font:**
-   - Calibri (default)
-   - Open Sans
-   - OpenDyslexic
-4. **Customize accessibility:**
-   - Toggle light/dark mode (moon/sun icon)
-   - Adjust font size (A+ button)
-5. **Browse normally** - fonts are automatically replaced
+Open the popup, choose `.gov sites only` or `All websites`, and select a font. Theme and font size controls change the popup only. The popup preview uses installed fonts or fallbacks, so OpenDyslexic can look different on a web page after the CDN font loads.
 
----
+## Privacy
 
-## Technical Details
+Preferences are saved in `chrome.storage.local`; the extension does not synchronize them. Older sync-storage preferences are not migrated, so select preferences again after updating.
 
-- **Manifest Version:** 3 (latest Chrome extension standard)
-- **Permissions:** 
-  - Storage (save user preferences)
-  - Active Tab (detect .gov domains)
-  - Host Permissions (inject content scripts)
-- **Popup Interface:** Accessible, responsive design with light/dark mode
-- **Content Scripts:** Efficient font detection and replacement
+The extension contains no analytics or browsing-history collection. Selecting OpenDyslexic on a matching page can request fonts from jsDelivr. That service receives normal request information such as the IP address. The popup does not request remote fonts. Calibri and Open Sans require local installation or use a fallback.
 
----
+The separate landing page loads Carlito and Open Sans from Google Fonts and OpenDyslexic from CDNFonts. Those requests are separate from the extension.
 
-## Privacy & Security
+## Limits and troubleshooting
 
-This extension:
-- ✅ Does NOT collect any data
-- ✅ Does NOT track your browsing
-- ✅ Does NOT communicate with external servers (except CDN for OpenDyslexic font)
-- ✅ Only stores your preferences locally
-- ✅ Open source and auditable
+- The first computed family must be Times New Roman, Times, or generic serif. Other explicit families, including Arial, sans-serif, and Georgia, are left alone.
+- Browser internal pages, store pages, and other restricted URLs cannot run normal content scripts. File URLs require browser permission.
+- Site or network policies may block OpenDyslexic font requests.
+- Images, PDFs, canvas text, and shadow DOM content are not changed.
+- Existing elements changed only through CSS or class updates are not rechecked until settings change or the page reloads.
+- Disable or remove the extension, then reload the page to restore normal page fonts.
 
----
+## Development and packaging
 
-## Accessibility Features
+No build step is required. From the repository root, run:
 
-### For Users
-- Multiple font options for different accessibility needs
-- Light and dark mode for visual comfort
-- Adjustable font sizes in popup
-- Keyboard navigation support
-- Screen reader compatible
-
-### For Developers
-- Semantic HTML with proper ARIA labels
-- High contrast ratios (WCAG AA compliant)
-- Focus indicators for keyboard navigation
-- Responsive design
-- No color-only information
-
----
-
-## Who Benefits from ReCalibri?
-
-- **People with visual disabilities** - Sans-serif fonts are easier to read
-- **People with dyslexia** - OpenDyslexic option improves readability
-- **Government employees** - Restore accessibility on .gov websites
-- **Accessibility advocates** - Support inclusive web design
-- **Anyone who values readability** - Better typography for everyone
-
----
-
-## The Science Behind Accessible Fonts
-
-**Why sans-serif fonts are more accessible:**
-
-1. **Clearer letter shapes** - No decorative elements to confuse similar characters
-2. **Better screen rendering** - Optimized for digital displays
-3. **Improved readability** - Especially for people with visual impairments
-4. **Dyslexia-friendly** - Reduced visual clutter and confusion
-5. **Screen reader compatible** - Better text-to-speech rendering
-
-**Research shows:**
-- Sans-serif fonts improve reading speed for people with dyslexia
-- People with low vision find sans-serif fonts easier to read on screens
-- Accessibility standards (WCAG, Section 508) recommend sans-serif fonts
-
----
-
-## Troubleshooting
-
-**Fonts not changing?**
-- Ensure the extension is enabled in `chrome://extensions/`
-- Check that you've selected the correct scope (.gov or global)
-- Try refreshing the page after changing settings
-- Some websites may use custom fonts that override the extension
-
-**Extension not working on certain pages?**
-- Chrome extensions cannot run on `chrome://` pages
-- Chrome Web Store pages are restricted
-- Some sites may have Content Security Policies that block modifications
-
-**OpenDyslexic font not loading?**
-- The font is loaded from a CDN (jsdelivr.net)
-- Check your internet connection
-- Some corporate networks may block CDN access
-
----
-
-## Development
-
-### Project Structure
-```
-times-to-calibri-extension/
-├── manifest.json           # Extension configuration
-├── content.js             # Font replacement logic
-├── styles.css             # CSS overrides
-├── popup/
-│   ├── popup.html        # Popup interface
-│   └── popup.js          # Popup functionality
-├── icons/                # Extension icons
-├── LICENSE               # MIT License
-└── README.md            # This file
+```bash
+node --test extension/*.test.cjs
+node --check extension/content.js
+node --check extension/popup/popup.js
+python3 -m http.server 8000
 ```
 
-### Building from Source
+The regression checks simulate the DOM and browser storage. Open `http://localhost:8000/extension/test.html` with **All websites** selected for manual browser testing. Check all three font choices, saved selections after reopening the popup, scope restoration, and dynamically added content. These checks do not establish accessibility conformance or browser compatibility.
 
-1. Clone or download this repository
-2. Make your changes
-3. Test locally using `chrome://extensions/` in developer mode
-4. Increment version in `manifest.json`
-5. Create a ZIP file for distribution
+To make a runtime-only ZIP from the repository root:
 
----
+```bash
+cd extension
+zip ../recalibri-extension.zip manifest.json content.js styles.css popup/popup.html popup/popup.js icons/icon16.png icons/icon48.png icons/icon128.png LICENSE
+```
 
-## Contributing
-
-Contributions are welcome! This is an accessibility project that benefits everyone.
-
-**Ideas for contributions:**
-- Additional accessible font options
-- Improved font detection algorithms
-- Better accessibility features
-- Translations for international users
-- Bug fixes and performance improvements
-
----
+The archive excludes store artwork, submission guides, test files, and development documentation. ZIP files are ignored by Git; distribute packages through GitHub Releases rather than committing them to the landing page. Verify icons and capture accurate screenshots before a store submission; see [store assets](store-assets/README.md).
 
 ## License
 
-MIT License - Copyright (c) 2025 Luke Steuber (dr.eamer.dev)
+MIT License. Copyright (c) 2025 Luke Steuber (dr.eamer.dev).
 
-See [LICENSE](LICENSE) file for full details.
+See [LICENSE](LICENSE). No font files are bundled. Calibri, Open Sans, and OpenDyslexic retain their respective licenses.
 
----
-
-## Credits
-
-**Author:** Luke Steuber  
-**Website:** [dr.eamer.dev](https://dr.eamer.dev)  
-**Year:** 2025
-
-**Fonts Used:**
-- Calibri - Microsoft
-- Open Sans - Google Fonts
-- OpenDyslexic - Abelardo Gonzalez (open source)
-
----
-
-## Support
-
-If you encounter issues or have suggestions:
-- Open an issue on GitHub (if available)
-- Contact via [dr.eamer.dev](https://dr.eamer.dev)
-- Leave a review on the Chrome Web Store
-
----
-
-**Accessibility isn't political—it's essential.**
-
-Free to use, modify, and distribute under the MIT License.
+For issues or suggestions, use the repository's issue tracker or [dr.eamer.dev](https://dr.eamer.dev).

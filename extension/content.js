@@ -1,67 +1,79 @@
 /**
  * ReCalibri - Chrome Extension
- * Changes Times New Roman to accessible fonts
- * 
- * Author: Luke Steuber (dr.eamer.dev)
- * Year: 2025
  * License: MIT
  */
 
-// Font mappings
-const fontMap = {
-  calibri: 'Calibri, sans-serif',
-  opensans: '"Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  opendyslexic: 'OpenDyslexic, "Comic Sans MS", sans-serif'
-};
+const targetedElements = new Set();
+let settings = { scope: 'gov', font: 'calibri' };
+let active = false;
 
-// Check if font replacement should be applied based on settings
-chrome.storage.sync.get(['scope', 'font'], function(result) {
-  const scope = result.scope || 'gov'; // Default to .gov only
-  const font = result.font || 'calibri'; // Default to Calibri
-  const currentHostname = window.location.hostname;
-  
-  let shouldApply = false;
-  
-  if (scope === 'global') {
-    // Apply to all sites
-    shouldApply = true;
-  } else if (scope === 'gov') {
-    // Only apply to .gov sites
-    shouldApply = currentHostname.endsWith('.gov');
-  }
-  
-  if (shouldApply) {
-    const replacementFont = fontMap[font] || fontMap.calibri;
-    
-    // Add a class to the html element to trigger CSS
-    document.documentElement.classList.add('recalibri-active');
+// Read each original font before changing any ancestor's inherited font.
+function applyFontOverride(element) {
+  const candidates = [element, ...element.querySelectorAll('*')];
+  const targets = candidates.filter(el => {
+    const firstFamily = window.getComputedStyle(el).fontFamily
+      .split(',')[0].trim().replace(/^["']|["']$/g, '').toLowerCase();
+    return ['times new roman', 'times', 'serif'].includes(firstFamily);
+  });
+  targets.forEach(el => {
+    el.setAttribute('data-recalibri-target', '');
+    targetedElements.add(el);
+  });
+}
+
+function updateSettings() {
+  // Wait for the page's initial styles before inspecting computed fonts.
+  if (document.readyState === 'loading') return;
+  observer.disconnect();
+  targetedElements.forEach(el => el.removeAttribute('data-recalibri-target'));
+  targetedElements.clear();
+
+  active = settings.scope === 'global' ||
+    (settings.scope === 'gov' && window.location.hostname.endsWith('.gov'));
+  document.documentElement.classList.toggle('recalibri-active', active);
+  document.documentElement.removeAttribute('data-recalibri-font');
+
+  if (active) {
+    const font = ['calibri', 'opensans', 'opendyslexic'].includes(settings.font)
+      ? settings.font : 'calibri';
     document.documentElement.setAttribute('data-recalibri-font', font);
-    
-    // Inject OpenDyslexic font if needed
-    if (font === 'opendyslexic') {
-      injectOpenDyslexicFont();
-    }
-    
-    // Also use JavaScript to force font changes for dynamically loaded content
-    const observer = new MutationObserver(function(mutations) {
-      mutations.forEach(function(mutation) {
-        mutation.addedNodes.forEach(function(node) {
-          if (node.nodeType === 1) { // Element node
-            applyFontOverride(node, replacementFont);
-          }
-        });
-      });
-    });
-    
-    // Start observing
-    observer.observe(document.body || document.documentElement, {
-      childList: true,
-      subtree: true
-    });
-    
-    // Apply to existing elements
-    applyFontOverride(document.documentElement, replacementFont);
+    if (font === 'opendyslexic') injectOpenDyslexicFont();
+    applyFontOverride(document.documentElement);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
   }
+  if (!active || settings.font !== 'opendyslexic') {
+    document.getElementById('recalibri-opendyslexic-font')?.remove();
+  }
+}
+
+const observer = new MutationObserver(mutations => {
+  // Drop detached nodes so long-lived pages do not retain removed content.
+  targetedElements.forEach(el => {
+    if (!el.isConnected) {
+      el.removeAttribute('data-recalibri-target');
+      targetedElements.delete(el);
+    }
+  });
+  mutations.forEach(mutation => {
+    mutation.addedNodes.forEach(node => {
+      if (node.nodeType === 1 && node.isConnected) applyFontOverride(node);
+    });
+  });
+});
+
+// Every injected frame reacts to relevant preference changes without reloading tabs.
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'local' || (!changes.scope && !changes.font)) return;
+  if (changes.scope) settings.scope = changes.scope.newValue || 'gov';
+  if (changes.font) settings.font = changes.font.newValue || 'calibri';
+  updateSettings();
+});
+
+document.addEventListener('DOMContentLoaded', updateSettings, { once: true });
+
+chrome.storage.local.get(['scope', 'font'], result => {
+  settings = { scope: result.scope || 'gov', font: result.font || 'calibri' };
+  updateSettings();
 });
 
 // Function to inject OpenDyslexic font
@@ -98,27 +110,5 @@ function injectOpenDyslexicFont() {
       font-display: swap;
     }
   `;
-  document.head.appendChild(style);
-}
-
-// Function to apply font override to an element and its children
-function applyFontOverride(element, replacementFont) {
-  const allElements = [element, ...element.querySelectorAll('*')];
-  
-  allElements.forEach(el => {
-    try {
-      const computedStyle = window.getComputedStyle(el);
-      const fontFamily = computedStyle.fontFamily.toLowerCase();
-      
-      // Check if Times New Roman is being used
-      if (fontFamily.includes('times new roman') || 
-          fontFamily.includes('times') || 
-          fontFamily.includes('serif')) {
-        // Override with selected accessible font
-        el.style.setProperty('font-family', replacementFont, 'important');
-      }
-    } catch (e) {
-      // Ignore errors for elements that can't be styled
-    }
-  });
+  (document.head || document.documentElement).appendChild(style);
 }

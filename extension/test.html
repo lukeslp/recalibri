@@ -78,13 +78,14 @@
     </div>
     
     <div class="test-section">
-        <h2>Test 4: Default Font (Should not change)</h2>
-        <p>
-            This paragraph uses the default browser font (not Times New Roman).
+        <h2>Test 4: Arial and sans-serif (Should not change)</h2>
+        <p style="font-family: Arial, sans-serif;">
+            This paragraph uses Arial with a sans-serif fallback.
             This should remain unchanged by the extension.
             The quick brown fox jumps over the lazy dog. 0123456789.
         </p>
-        <div class="info">Font: Default browser font</div>
+        <div class="info">Font: Arial, sans-serif</div>
+        <p style="font-family: Georgia, serif;">Georgia should also remain unchanged, even with a serif fallback.</p>
     </div>
     
     <div class="test-section">
@@ -108,8 +109,8 @@
         <h2>Instructions</h2>
         <ol>
             <li>Load this page in Chrome</li>
-            <li>Install the "Times to Calibri" extension</li>
-            <li>For .gov testing: Save this file with a .gov domain simulation or test on an actual .gov site</li>
+            <li>Install the ReCalibri extension</li>
+            <li>For .gov testing: Test on a supported .gov site</li>
             <li>For global testing: Select "All websites" in the extension popup</li>
             <li>Verify that all Times New Roman text changes to Calibri</li>
             <li>Test the dynamic content button to ensure real-time monitoring works</li>

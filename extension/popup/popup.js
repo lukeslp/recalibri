@@ -1,9 +1,7 @@
 /**
  * ReCalibri - Chrome Extension
- * Popup settings interface with accessibility features
+ * Popup settings interface
  * 
- * Author: Luke Steuber (dr.eamer.dev)
- * Year: 2025
  * License: MIT
  */
 
@@ -14,7 +12,7 @@ let currentFontSizeIndex = 0;
 // Load saved settings when popup opens
 document.addEventListener('DOMContentLoaded', function() {
   // Load all settings
-  chrome.storage.sync.get(['scope', 'font', 'theme', 'fontSize'], function(result) {
+  chrome.storage.local.get(['scope', 'font', 'theme', 'fontSize'], function(result) {
     // Set scope (default: gov)
     const scope = result.scope || 'gov';
     const scopeRadio = document.getElementById(scope === 'gov' ? 'govOnly' : 'global');
@@ -24,8 +22,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Set font (default: calibri)
-    const font = result.font || 'calibri';
-    const fontId = 'font' + font.charAt(0).toUpperCase() + font.slice(1);
+    const fontIds = { calibri: 'fontCalibri', opensans: 'fontOpenSans', opendyslexic: 'fontOpenDyslexic' };
+    const font = Object.hasOwn(fontIds, result.font) ? result.font : 'calibri';
+    const fontId = fontIds[font];
     const fontRadio = document.getElementById(fontId);
     if (fontRadio) {
       fontRadio.checked = true;
@@ -82,10 +81,10 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // Theme toggle button
   document.getElementById('themeToggle').addEventListener('click', function() {
-    chrome.storage.sync.get(['theme'], function(result) {
+    chrome.storage.local.get(['theme'], function(result) {
       const currentTheme = result.theme || 'light';
       const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-      chrome.storage.sync.set({ theme: newTheme }, function() {
+      chrome.storage.local.set({ theme: newTheme }, function() {
         applyTheme(newTheme);
       });
     });
@@ -95,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('fontSizeBtn').addEventListener('click', function() {
     currentFontSizeIndex = (currentFontSizeIndex + 1) % fontSizes.length;
     const newSize = fontSizes[currentFontSizeIndex];
-    chrome.storage.sync.set({ fontSize: newSize }, function() {
+    chrome.storage.local.set({ fontSize: newSize }, function() {
       applyFontSize(newSize);
     });
   });
@@ -118,7 +117,7 @@ function applyFontPreview(fontName) {
   const fontMap = {
     'calibri': 'Calibri, sans-serif',
     'opensans': '"Open Sans", sans-serif',
-    'opendyslexic': '"Comic Sans MS", sans-serif' // Fallback for preview if font not installed
+    'opendyslexic': 'OpenDyslexic, "Comic Sans MS", sans-serif'
   };
   
   document.body.style.fontFamily = fontMap[fontName] || 'sans-serif';
@@ -133,7 +132,7 @@ function saveSettings() {
   const scope = scopeElement.value;
   const font = fontElement.value;
   
-  chrome.storage.sync.set({ scope: scope, font: font }, function() {
+  chrome.storage.local.set({ scope: scope, font: font }, function() {
     // Show status message
     const status = document.getElementById('status');
     status.classList.add('show');
@@ -143,14 +142,7 @@ function saveSettings() {
       status.classList.remove('show');
     }, 2000);
     
-    // Reload all tabs to apply new settings
-    chrome.tabs.query({}, function(tabs) {
-      tabs.forEach(tab => {
-        if (tab.url && !tab.url.startsWith('chrome://') && !tab.url.startsWith('chrome-extension://')) {
-          chrome.tabs.reload(tab.id);
-        }
-      });
-    });
+    // Content scripts apply scope and font changes through storage.onChanged.
   });
 }
 

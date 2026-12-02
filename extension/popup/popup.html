@@ -292,7 +292,7 @@
     <div class="controls" role="group" aria-label="Display settings">
       <button class="icon-button" id="fontSizeBtn" title="Increase font size" aria-label="Increase font size">A+</button>
       <button class="icon-button" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
-      <a href="https://dr.eamer.dev/downloads/recalibri" target="_blank" class="icon-button" title="Help & Support" aria-label="Help and Support">?</a>
+      <a href="https://dr.eamer.dev/downloads/recalibri" target="_blank" class="icon-button" rel="noopener noreferrer" title="Help & Support" aria-label="Help and Support">?</a>
     </div>
   </div>
   
@@ -304,7 +304,7 @@
         <input type="radio" id="govOnly" name="scope" value="gov">
         <span class="option-content">
           <span class="option-label">.gov sites only</span>
-          <span class="option-description">Apply accessible fonts exclusively to government websites</span>
+          <span class="option-description">Replace Times New Roman on .gov websites</span>
         </span>
       </label>
       
@@ -312,7 +312,7 @@
         <input type="radio" id="global" name="scope" value="global">
         <span class="option-content">
           <span class="option-label">All websites</span>
-          <span class="option-description">Apply accessible fonts to every website you visit</span>
+          <span class="option-description">Replace Times New Roman on supported websites</span>
         </span>
       </label>
     </div>
@@ -324,7 +324,7 @@
           <input type="radio" id="fontCalibri" name="font" value="calibri">
           <span class="option-content">
             <span class="option-label" style="font-family: Calibri, sans-serif;">Calibri</span>
-            <span class="option-description">Clean, modern sans-serif font. Recommended by accessibility experts.</span>
+            <span class="option-description">Uses installed Calibri, or a sans-serif fallback.</span>
           </span>
         </label>
         
@@ -332,7 +332,7 @@
           <input type="radio" id="fontOpenSans" name="font" value="opensans">
           <span class="option-content">
             <span class="option-label" style="font-family: 'Open Sans', sans-serif;">Open Sans</span>
-            <span class="option-description">Highly legible, optimized for screen reading and accessibility.</span>
+            <span class="option-description">Uses installed Open Sans, or a system sans-serif fallback.</span>
           </span>
         </label>
         
@@ -340,22 +340,21 @@
           <input type="radio" id="fontOpenDyslexic" name="font" value="opendyslexic">
           <span class="option-content">
             <span class="option-label" style="font-family: 'Comic Sans MS', sans-serif;">OpenDyslexic</span>
-            <span class="option-description">Specially designed to improve readability for people with dyslexia.</span>
+            <span class="option-description">Loads from jsDelivr on web pages; popup uses installed fonts or a fallback.</span>
           </span>
         </label>
       </div>
     </div>
     
     <div class="info-box" role="note">
-      <strong>Why this matters:</strong> Sans-serif fonts like these are more accessible for people with visual disabilities, dyslexia, and reading difficulties. Times New Roman's decorative serifs can create barriers to readability.
+      <strong>Font preferences:</strong> Choose the font you find comfortable to read. Theme and text size controls affect this popup only.
     </div>
     
     <div class="status" id="status" role="status" aria-live="polite">✓ Settings saved!</div>
   </main>
   
   <footer class="footer" role="contentinfo">
-    Restoring accessibility, one font at a time. <br>
-    By <a href="https://dr.eamer.dev" target="_blank" rel="noopener noreferrer">dr.eamer.dev</a>
+    <a href="https://dr.eamer.dev" target="_blank" rel="noopener noreferrer">dr.eamer.dev</a>
   </footer>
   
   <script src="popup.js"></script>

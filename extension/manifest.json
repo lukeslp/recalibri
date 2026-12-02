@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ReCalibri",
   "version": "2.0",
-  "description": "Restores accessible typography by replacing Times New Roman with accessible fonts. By dr.eamer.dev",
+  "description": "Replaces Times New Roman with Calibri, Open Sans, or OpenDyslexic on .gov sites or all supported websites.",
   "permissions": [
     "storage",
     "activeTab"
