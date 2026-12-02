@@ -4,8 +4,18 @@
  */
 
 const targetedElements = new Set();
+const originalInlineFonts = new WeakMap();
 let settings = { scope: 'gov', font: 'calibri' };
 let active = false;
+
+function restoreTarget(element) {
+  element.removeAttribute('data-recalibri-target');
+  const original = originalInlineFonts.get(element);
+  if (original) {
+    element.style.setProperty('font-family', original.value, original.priority);
+    originalInlineFonts.delete(element);
+  }
+}
 
 // Read each original font before changing any ancestor's inherited font.
 function applyFontOverride(element) {
@@ -16,6 +26,13 @@ function applyFontOverride(element) {
     return ['times new roman', 'times', 'serif'].includes(firstFamily);
   });
   targets.forEach(el => {
+    // Inline important wins over the stylesheet. Lower only its priority
+    // while targeted, then restore the original declaration when released.
+    if (!targetedElements.has(el) && el.style.getPropertyPriority('font-family') === 'important') {
+      const value = el.style.getPropertyValue('font-family');
+      originalInlineFonts.set(el, { value, priority: 'important' });
+      el.style.setProperty('font-family', value);
+    }
     el.setAttribute('data-recalibri-target', '');
     targetedElements.add(el);
   });
@@ -25,7 +42,7 @@ function updateSettings() {
   // Wait for the page's initial styles before inspecting computed fonts.
   if (document.readyState === 'loading') return;
   observer.disconnect();
-  targetedElements.forEach(el => el.removeAttribute('data-recalibri-target'));
+  targetedElements.forEach(restoreTarget);
   targetedElements.clear();
 
   active = settings.scope === 'global' ||
@@ -50,7 +67,7 @@ const observer = new MutationObserver(mutations => {
   // Drop detached nodes so long-lived pages do not retain removed content.
   targetedElements.forEach(el => {
     if (!el.isConnected) {
-      el.removeAttribute('data-recalibri-target');
+      restoreTarget(el);
       targetedElements.delete(el);
     }
   });

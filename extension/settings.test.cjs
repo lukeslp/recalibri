@@ -23,8 +23,14 @@ function contentFixture(hostname, initialSettings, readyState = 'complete') {
   const nodes = [];
   function element(family, parent = null) {
     const attributes = new Map();
+    const properties = new Map();
     const node = {
       family, parent, attributes, nodeType: 1, isConnected: true,
+      style: {
+        getPropertyValue: name => properties.get(name)?.value || '',
+        getPropertyPriority: name => properties.get(name)?.priority || '',
+        setProperty(name, value, priority = '') { properties.set(name, { value, priority }); },
+      },
       classList: classList(),
       setAttribute: (key, value) => attributes.set(key, value),
       removeAttribute: key => attributes.delete(key),
@@ -48,16 +54,30 @@ function contentFixture(hostname, initialSettings, readyState = 'complete') {
   const georgia = element('Georgia, serif', body);
   const otherTimes = element('Times Extra, serif', body);
   const alias = element('Times, serif', body);
+  const inlineTimes = element(null, body);
+  inlineTimes.style.setProperty('font-family', '"Times New Roman", serif', 'important');
+  const inlineArial = element(null, body);
+  inlineArial.style.setProperty('font-family', 'Arial, sans-serif', 'important');
   const scripts = [];
   let observer;
   let onChanged;
   let onReady;
-  const fontNames = { calibri: 'Calibri', opensans: 'Open Sans', opendyslexic: 'OpenDyslexic' };
+  // Model the relevant author cascade: inline important beats stylesheet
+  // important, which beats a normal inline declaration. Read the real rules.
+  const replacementRules = new Map([...read('styles.css').matchAll(
+    /data-recalibri-font="([^"]+)"[^{}]*\{\s*font-family:\s*([^;]+);/g
+  )].map(([, font, declaration]) => [font, {
+    family: declaration.replace(/\s*!important$/, '').split(',')[0].replaceAll('"', '').trim(),
+    important: declaration.endsWith('!important'),
+  }]));
   function computedFamily(node) {
+    const inlineFamily = node.style.getPropertyValue('font-family');
+    if (inlineFamily && node.style.getPropertyPriority('font-family') === 'important') return inlineFamily;
     if (node.attributes.has('data-recalibri-target') && root.classList.contains('recalibri-active')) {
-      return fontNames[root.attributes.get('data-recalibri-font')];
+      const rule = replacementRules.get(root.attributes.get('data-recalibri-font'));
+      if (rule && (rule.important || !inlineFamily)) return rule.family;
     }
-    return node.family || (node.parent ? computedFamily(node.parent) : 'serif');
+    return inlineFamily || node.family || (node.parent ? computedFamily(node.parent) : 'serif');
   }
   const context = {
     document: {
@@ -85,7 +105,7 @@ function contentFixture(hostname, initialSettings, readyState = 'complete') {
   };
   vm.runInNewContext(read('content.js'), context);
   return {
-    root, body, times, inherited, arial, sans, georgia, otherTimes, alias,
+    root, body, times, inherited, arial, sans, georgia, otherTimes, alias, inlineTimes, inlineArial,
     scripts, observer, element, computedFamily,
     change: (changes, area = 'local') => onChanged(changes, area),
     domReady() { context.document.readyState = 'interactive'; onReady(); },
@@ -101,6 +121,35 @@ test('initial targeting waits for page styles instead of overriding an unstyled 
   f.domReady();
   assert.equal(f.computedFamily(f.root), 'Arial, sans-serif');
   assert.equal(f.computedFamily(f.times), 'Open Sans');
+});
+
+test('stylesheet overrides inline important Times for all fonts and restores its declaration', () => {
+  const f = contentFixture('example.com', {});
+  const original = f.inlineTimes.style.getPropertyValue('font-family');
+  for (const [font, family] of [['calibri', 'Calibri'], ['opensans', 'Open Sans'], ['opendyslexic', 'OpenDyslexic']]) {
+    f.change({ scope: { newValue: 'global' }, font: { newValue: font } });
+    assert.equal(f.computedFamily(f.inlineTimes), family);
+    assert.equal(f.inlineTimes.style.getPropertyPriority('font-family'), '');
+    assert.equal(f.computedFamily(f.inlineArial), 'Arial, sans-serif');
+    assert.equal(f.inlineArial.style.getPropertyPriority('font-family'), 'important');
+  }
+  f.change({ scope: { newValue: 'gov' } });
+  assert.equal(f.computedFamily(f.inlineTimes), original);
+  assert.equal(f.inlineTimes.style.getPropertyValue('font-family'), original);
+  assert.equal(f.inlineTimes.style.getPropertyPriority('font-family'), 'important');
+  assert.equal(f.inlineTimes.attributes.has('data-recalibri-target'), false);
+  assert.equal(f.times.style.getPropertyValue('font-family'), '');
+  f.change({ scope: { newValue: 'global' } });
+  assert.equal(f.computedFamily(f.inlineTimes), 'OpenDyslexic');
+});
+
+test('detached targets regain their original inline important declaration', () => {
+  const f = contentFixture('example.gov', {});
+  f.inlineTimes.isConnected = false;
+  f.observer.callback([{ addedNodes: [] }]);
+  assert.equal(f.inlineTimes.style.getPropertyValue('font-family'), '"Times New Roman", serif');
+  assert.equal(f.inlineTimes.style.getPropertyPriority('font-family'), 'important');
+  assert.equal(f.inlineTimes.attributes.has('data-recalibri-target'), false);
 });
 
 test('font replacement preserves explicit sans-serif and unrelated serif fonts', () => {

@@ -39,6 +39,7 @@ The separate landing page loads Carlito and Open Sans from Google Fonts and Open
 ## Limits and troubleshooting
 
 - The first computed family must be Times New Roman, Times, or generic serif. Other explicit families, including Arial, sans-serif, and Georgia, are left alone.
+- Targeted inline `font-family: ... !important` declarations temporarily lose their priority so the replacement stylesheet can apply. Their original values and priorities return when the scope excludes the page or the elements are detached.
 - Browser internal pages, store pages, and other restricted URLs cannot run normal content scripts. File URLs require browser permission.
 - Site or network policies may block OpenDyslexic font requests.
 - Images, PDFs, canvas text, and shadow DOM content are not changed.
