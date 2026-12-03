@@ -43,10 +43,9 @@ document.addEventListener('DOMContentLoaded', function() {
     applyTheme(theme);
     
     // Set font size (default: normal)
-    const fontSize = result.fontSize || 'normal';
-    currentFontSizeIndex = fontSizes.indexOf(fontSize);
+    currentFontSizeIndex = fontSizes.indexOf(result.fontSize);
     if (currentFontSizeIndex === -1) currentFontSizeIndex = 0;
-    applyFontSize(fontSize);
+    applyFontSize(fontSizes[currentFontSizeIndex]);
   });
   
   // Scope radio buttons
