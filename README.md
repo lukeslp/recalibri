@@ -59,6 +59,12 @@ pnpm build        # build landing page
 
 Extension source is in `extension/`. It's plain JS — no build step needed.
 
+Extension tests use Node's built-in test runner and install nothing:
+
+```bash
+node --test tests/extension/    # or: pnpm test
+```
+
 ## Project structure
 
 ```
