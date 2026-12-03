@@ -11,6 +11,12 @@
 const fontSizes = ['normal', 'large', 'xlarge'];
 let currentFontSizeIndex = 0;
 
+const fontRadioIds = {
+  calibri: 'fontCalibri',
+  opensans: 'fontOpenSans',
+  opendyslexic: 'fontOpenDyslexic'
+};
+
 // Load saved settings when popup opens
 document.addEventListener('DOMContentLoaded', function() {
   // Load all settings
@@ -25,11 +31,10 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Set font (default: calibri)
     const font = result.font || 'calibri';
-    const fontId = 'font' + font.charAt(0).toUpperCase() + font.slice(1);
-    const fontRadio = document.getElementById(fontId);
+    const fontRadio = document.getElementById(fontRadioIds[font]);
     if (fontRadio) {
       fontRadio.checked = true;
-      updateSelectedState('font', 'option-' + font);
+      updateSelectedState('font', fontRadio.parentElement.id);
       applyFontPreview(font);
     }
     
