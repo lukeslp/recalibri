@@ -27,7 +27,7 @@ chrome.storage.sync.get(['scope', 'font'], function(result) {
     shouldApply = true;
   } else if (scope === 'gov') {
     // Only apply to .gov sites
-    shouldApply = currentHostname.endsWith('.gov');
+    shouldApply = currentHostname.toLowerCase().replace(/\.$/, '').endsWith('.gov');
   }
   
   if (shouldApply) {
