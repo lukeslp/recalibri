@@ -79,15 +79,16 @@ export function contentHarness({
 export function popupHarness(settings) {
   const document = parsePopup(popupHtml);
   const storage = storageStub(settings);
+  const chrome = { storage, runtime: {}, tabs: { query: (_, callback) => callback([]) } };
   const context = vm.createContext({
     document,
     Event: FakeEvent,
-    chrome: { storage, tabs: { query: (_, callback) => callback([]) } },
+    chrome,
     setTimeout() {} // The status timeout has no effect on the settings under test.
   });
   vm.runInContext(popupSource, context, { filename: 'extension/popup/popup.js' });
   document.dispatchEvent(new FakeEvent('DOMContentLoaded'));
-  return { document, storage };
+  return { document, storage, chrome };
 }
 
 export function addElement(parent, fontFamily) {

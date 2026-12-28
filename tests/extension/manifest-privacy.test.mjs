@@ -45,6 +45,19 @@ test('all manifest and popup code entry points refer to local files', () => {
   }
 });
 
+test('installation paths distinguish the source checkout from the extracted ZIP', () => {
+  const readme = readExtension('README.md');
+  const checkout = /source checkout, select `([^`]+)`/.exec(readme)?.[1];
+  const archive = /extracted ZIP, select `([^`]+)`/.exec(readme)?.[1];
+  assert.equal(checkout, 'extension/');
+  assert.equal(archive, 'times-to-calibri-extension/');
+  const repositoryRoot = new URL('../', extensionRoot);
+  assert.ok(statSync(new URL(`${checkout}manifest.json`, repositoryRoot)).isFile());
+  const zip = readFileSync(new URL('client/public/recalibri-extension.zip', repositoryRoot));
+  assert.ok(zip.includes(Buffer.from(`${archive}manifest.json`)));
+  assert.match(readme, /### Project Structure\s+```\s+extension\//);
+});
+
 for (const size of [16, 48]) {
   test(`both manifest icon entries for ${size}px are PNGs of that size`, () => {
     const entries = [['icons', manifest.icons], ['action.default_icon', manifest.action.default_icon]];

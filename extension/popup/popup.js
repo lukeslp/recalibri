@@ -140,6 +140,12 @@ function saveSettings() {
   chrome.storage.sync.set({ scope: scope, font: font }, function() {
     // Show status message
     const status = document.getElementById('status');
+    if (chrome.runtime.lastError) {
+      status.textContent = 'Could not save settings. Please try again.';
+      status.classList.add('show');
+      return;
+    }
+    status.textContent = '✓ Settings saved!';
     status.classList.add('show');
     
     // Hide status after 2 seconds

@@ -110,9 +110,7 @@ function assertLocalFile(path, base = extensionRoot) {
 }
 
 const size = 128;
-test(`both manifest icon entries for ${size}px are PNGs of that size`, {
-  todo: 'manifest.json declares a 128px icon in both entries. icons/icon128.png is 1024×1024.'
-}, () => {
+test(`both manifest icon entries for ${size}px are PNGs of that size`, () => {
   const entries = [['icons', manifest.icons], ['action.default_icon', manifest.action.default_icon]];
   const dimensions = entries.map(([section, icons]) => {
     const path = icons?.[size];

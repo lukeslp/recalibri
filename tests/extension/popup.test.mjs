@@ -95,6 +95,59 @@ test('changing a scope radio and clicking a font label saves the selection and p
   assert.equal(status.getAttribute('aria-live'), 'polite');
 });
 
+test('a failed settings write shows an error without reloading, then a successful retry clears it', () => {
+  const { document, storage, chrome } = popupHarness({ scope: 'gov', font: 'calibri' });
+  const queries = [];
+  const reloads = [];
+  chrome.tabs.query = (query, callback) => {
+    queries.push(query);
+    callback([{ id: 1, url: 'https://example.gov/' }]);
+  };
+  chrome.tabs.reload = id => reloads.push(id);
+  const save = storage.sync.set;
+  storage.sync.set = (_, callback) => {
+    chrome.runtime.lastError = { message: 'Storage quota exceeded' };
+    try {
+      callback();
+    } finally {
+      delete chrome.runtime.lastError;
+    }
+  };
+
+  changeRadio(radioByValue(document, scopeRadios, 'global'));
+  const status = document.getElementById('status');
+  assert.equal(status.textContent, 'Could not save settings. Please try again.');
+  assert.equal(status.classList.contains('show'), true);
+  assert.deepEqual(storage.settings, { scope: 'gov', font: 'calibri' });
+  assert.deepEqual(queries, []);
+  assert.deepEqual(reloads, []);
+
+  storage.sync.set = save;
+  changeRadio(radioByValue(document, fontRadios, 'opensans'));
+  assert.equal(status.textContent, '✓ Settings saved!');
+  assert.equal(status.classList.contains('show'), true);
+  assert.deepEqual(storage.settings, { scope: 'global', font: 'opensans' });
+  assert.equal(queries.length, 1);
+  assert.deepEqual(reloads, [1]);
+});
+
+test('light-theme footer links have sufficient contrast on the popup background', () => {
+  const footerRule = /\s\.footer a\s*\{([^}]+)\}/.exec(popupHtml)?.[1];
+  const rootRule = /:root\s*\{([^}]+)\}/.exec(popupHtml)?.[1];
+  const color = /\bcolor:\s*(#[\da-f]{6})\s*;/i.exec(footerRule)?.[1];
+  const background = /--bg-primary:\s*(#[\da-f]{6})\s*;/i.exec(rootRule)?.[1];
+  assert.equal(color?.toUpperCase(), '#2E7D32');
+  assert.equal(background?.toLowerCase(), '#ffffff');
+  const luminance = hex => hex.slice(1).match(/../g).map(channel => {
+    const value = parseInt(channel, 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+  const contrast = (luminance(background) + 0.05) / (luminance(color) + 0.05);
+  assert.ok(contrast >= 4.5, `Contrast: ${contrast.toFixed(2)}:1`);
+  assert.equal(contrast.toFixed(2), '5.13');
+  assert.match(popupHtml, /\[data-theme="dark"\] \.footer a\s*\{\s*color:\s*var\(--accent-color\);\s*\}/);
+});
+
 test('theme toggle persists both directions and updates the accessible action', () => {
   const { document, storage } = popupHarness();
   const button = document.getElementById('themeToggle');
