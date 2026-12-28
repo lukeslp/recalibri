@@ -56,7 +56,7 @@ Restore accessible typography on government websites and beyond, ensuring everyo
 1. Open Chrome and navigate to `chrome://extensions/`
 2. Enable **Developer mode** (toggle in top-right corner)
 3. Click **Load unpacked**
-4. Select the `times-to-calibri-extension` folder
+4. From a source checkout, select `extension/`. From an extracted ZIP, select `times-to-calibri-extension/`. Choose the folder containing `manifest.json`.
 5. The extension icon will appear in your toolbar
 
 ### Method 2: Chrome Web Store (Coming Soon)
@@ -174,7 +174,7 @@ This extension:
 
 ### Project Structure
 ```
-times-to-calibri-extension/
+extension/
 ├── manifest.json           # Extension configuration
 ├── content.js             # Font replacement logic
 ├── styles.css             # CSS overrides
